@@ -1,0 +1,85 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  createdAt    DateTime  @default(now())
+  fitnessLevel String    @default("intermediate")
+  goals        String    @default("strength,cardio") // comma-separated
+  checkIns     CheckIn[]
+  workouts     Workout[]
+  decisions    Decision[]
+}
+
+model CheckIn {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id])
+  date           DateTime @default(now())
+  sleepHours     Float
+  sleepQuality   Int
+  hrvScore       Int?
+  restingHR      Int?
+  energyLevel    Int
+  stressLevel    Int
+  muscleSoreness Int
+  mood           String
+  readinessScore Int
+  recommendation String
+  workout        Workout?
+}
+
+model Workout {
+  id               String    @id @default(cuid())
+  userId           String
+  user             User      @relation(fields: [userId], references: [id])
+  checkInId        String    @unique
+  checkIn          CheckIn   @relation(fields: [checkInId], references: [id])
+  date             DateTime  @default(now())
+  type             String
+  title            String
+  description      String
+  duration         Int
+  intensity        String
+  exercises        String
+  completed        Boolean   @default(false)
+  completedAt      DateTime?
+  actualDuration   Int?
+  userFeedback     String?
+  difficultyRating Int?
+  wasNegotiated    Boolean   @default(false)
+  originalPlan     String?
+}
+
+model Decision {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id])
+  timestamp       DateTime @default(now())
+  decisionType    String
+  inputData       String
+  agentReasoning  String
+  confidenceScore Float
+  decision        String
+  outcomeTracked  Boolean  @default(false)
+  outcomePositive Boolean?
+  outcomeNotes    String?
+}
+
+model Pattern {
+  id           String   @id @default(cuid())
+  userId       String
+  detectedAt   DateTime @default(now())
+  patternType  String
+  description  String
+  evidence     String
+  suggestion   String
+  acknowledged Boolean  @default(false)
+}
